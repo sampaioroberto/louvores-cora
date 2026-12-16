@@ -38,4 +38,4 @@ Files: src/chords/ChordView.tsx/useChordKeys.ts; src/catalog/CatalogPage.tsx; sr
 - [x] RED: default de evento, escolha pessoal/reset, PDFs individual/completo, acervo e original intactos.
 - [x] Implementar controles compartilhados e computar conteúdo só nas cópias de consulta/PDF. Manter fonte constante para não acumular transposição.
 - [x] GREEN suite/build, CUA local; revisão independente final e correções RED→GREEN.
-- [ ] Migração real, push main sem PR, CI e verificação pública; preservar abas/dados do usuário e encerrar serviços locais.
+- [x] Migração real, push main sem PR, CI e verificação pública; preservar abas/dados do usuário e encerrar serviços locais.
