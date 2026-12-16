@@ -29,10 +29,11 @@ it("renders inline chords above lyrics and preserves anchors when chord names gr
   expect(renderChordContent("{key: C}\n[C]Voz [Am]e paz", "D")).toBe(
     "Tom: D\nD   Bm\nVoz e paz",
   );
-  const result = renderChordContent("Tom: C\nC D\na b", "Db").split("\n");
-  expect(result.find((line) => line.includes("Eb"))!.indexOf("Eb")).toBe(
-    result.at(-1)!.indexOf("b"),
-  );
+  expect(renderChordContent("Tom: C\nC D\na b", "Db")).toBe("Tom: Db\nDb Eb\na b");
+  expect(renderChordContent("Tom: C\nC    D\na    b", "Db")).toBe("Tom: Db\nDb   Eb\na    b");
+});
+it("keeps growing chord names in the original order on a single line", () => {
+  expect(renderChordContent("Tom: A\n[Intro] A2 A4 A2 A4\nA E F#m\nPalavras intactas", "Bb")).toBe("Tom: Bb\n[Intro] Bb2 Bb4 Bb2 Bb4\nBb F Gm\nPalavras intactas");
 });
 it("never inserts spaces into lyric words when chords touch or grow", () => {
   expect(

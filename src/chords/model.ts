@@ -77,7 +77,7 @@ export function setChordKey(content: string, key: string): string {
       .join("\n")
   );
 }
-function parsedChord(
+export function parsedChord(
   value: string,
 ): { root: string; suffix: string; bass?: string } | null {
   const m = value
@@ -153,6 +153,9 @@ function chordLine(line: string): Token[] | null {
   }
   return found.length ? found : null;
 }
+export function chordSpans(line: string): { start: number; text: string }[] {
+  return (chordLine(line) ?? []).map(token => ({start: token.start + token.prefix.length, text: token.core}));
+}
 function inlineLine(
   line: string,
   delta: number,
@@ -176,18 +179,14 @@ function inlineLine(
   });
   return [...chordRows(chords), lyrics];
 }
-// When names collide, use another chord row instead of changing lyric words.
+// Keep the original columns where possible; growing names never add chord rows.
 function chordRows(items: { anchor: number; text: string }[]): string[] {
-  const rows: string[] = [];
+  let row = "";
   for (const item of items) {
-    let row = rows.findIndex((text) => text.length < item.anchor);
-    if (row < 0) {
-      row = rows.length;
-      rows.push("");
-    }
-    rows[row] = rows[row].padEnd(item.anchor) + item.text;
+    const start = Math.max(item.anchor, row ? row.length + 1 : 0);
+    row = row.padEnd(start) + item.text;
   }
-  return rows;
+  return [row];
 }
 function legacyLines(
   line: string,
