@@ -161,18 +161,71 @@ it("protects event drafts and writes, preserves historical snapshots and rejects
   );
   expect(
     (
-      await anon
-        .from("events")
-        .insert({
-          id: randomUUID(),
-          title: "Intruso",
-          event_date: "2026-01-01",
-          status: "draft",
-        })
+      await anon.from("events").insert({
+        id: randomUUID(),
+        title: "Intruso",
+        event_date: "2026-01-01",
+        status: "draft",
+      })
     ).error,
   ).not.toBeNull();
   await repo.remove(eventId);
   expect(await createEventRepository(anon).getPublished(eventId)).toBeNull();
+});
+it("stores event keys without editing the source and preserves them through source deletion and reorder", async () => {
+  const songs = createSupabaseRepository(admin),
+    events = createEventRepository(admin);
+  const source = {
+    id: eventSourceId,
+    title: "Tom preservado",
+    artist: "",
+    kind: "chords" as const,
+    content: "Tom: C\nC G/B\nVerso",
+    status: "published" as const,
+    createdAt: "",
+    updatedAt: "",
+  };
+  await songs.save(source, null);
+  const input = {
+    id: eventId,
+    title: "Cora",
+    date: "2026-12-20",
+    status: "published" as const,
+    songIds: [eventSourceId],
+    songKeys: { [eventSourceId]: { sourceKey: "C", eventKey: "D" } },
+  };
+  const saved = await events.save(input);
+  expect(saved.songs[0]).toMatchObject({
+    sourceKey: "C",
+    eventKey: "D",
+    content: source.content,
+  });
+  expect((await songs.getAdmin(eventSourceId))?.content).toBe(source.content);
+  expect(
+    (
+      await other.rpc("save_event", {
+        p_event: input,
+        p_song_ids: input.songIds,
+      })
+    ).error,
+  ).not.toBeNull();
+  const bad = await admin.rpc("save_event", {
+    p_event: {
+      ...input,
+      songKeys: { [eventSourceId]: { sourceKey: "C", eventKey: "Am" } },
+    },
+    p_song_ids: input.songIds,
+  });
+  expect(bad.error).not.toBeNull();
+  await songs.deleteSong(eventSourceId);
+  expect(
+    (await events.save({ ...input, songKeys: undefined })).songs[0],
+  ).toMatchObject({ sourceKey: "C", eventKey: "D", content: source.content });
+  expect(
+    (await createEventRepository(anon).getPublished(eventId))?.songs[0]
+      .eventKey,
+  ).toBe("D");
+  await events.remove(eventId);
 });
 it("enforces public read, administrator writes, private drafts, private originals and RPC authorization", async () => {
   const repo = createSupabaseRepository(admin);

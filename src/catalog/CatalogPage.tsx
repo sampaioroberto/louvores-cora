@@ -4,6 +4,8 @@ import type { CatalogRepository } from "./repository";
 import type { Song, SongKind } from "./types";
 import { changeSelection } from "./selection";
 import { SelectionPanel } from "./SelectionPanel";
+import { useChordKeys } from "../chords/useChordKeys";
+import { ChordView } from "../chords/ChordView";
 export function CatalogPage({
   repository,
   onCompose,
@@ -11,6 +13,7 @@ export function CatalogPage({
   repository: CatalogRepository;
   onCompose: (songs: Song[]) => void;
 }) {
+  const tones = useChordKeys();
   const [selection, dispatch] = useReducer(changeSelection, {
     kind: "lyrics",
     ids: [],
@@ -54,7 +57,8 @@ export function CatalogPage({
   };
   const selected = selection.ids
     .map((id) => cache[id])
-    .filter((s): s is Song => !!s);
+    .filter((s): s is Song => !!s)
+    .map(tones.printable);
   return (
     <main className="page">
       <section className="hero">
@@ -199,16 +203,16 @@ export function CatalogPage({
                         {isSelected ? <Check size={19} /> : <Plus size={19} />}
                       </button>
                     </div>
-                    {expanded === song.id && (
-                      <pre
-                        className={
-                          "song-content " +
-                          (song.kind === "chords" ? "mono" : "")
-                        }
-                      >
-                        {song.content}
-                      </pre>
-                    )}
+                    {expanded === song.id &&
+                      (song.kind === "chords" ? (
+                        <ChordView
+                          song={song}
+                          tone={tones.keyFor(song)}
+                          onTone={(key) => tones.change(song, key)}
+                        />
+                      ) : (
+                        <pre className="song-content">{song.content}</pre>
+                      ))}
                   </article>
                 );
               })}

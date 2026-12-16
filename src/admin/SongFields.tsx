@@ -1,5 +1,7 @@
 import { useId } from "react";
 import type { SongDraft, SongKind } from "../catalog/types";
+import { KeySelect } from "../chords/KeySelect";
+import { readChordKey, setChordKey } from "../chords/model";
 export function SongFields({
   value,
   onChange,
@@ -42,6 +44,18 @@ export function SongFields({
           <option value="chords">Cifra</option>
         </select>
       </label>
+      {value.kind === "chords" && (
+        <KeySelect
+          label="Tom original"
+          value={readChordKey(value.content) ?? ""}
+          disabled={disabled}
+          onChange={(key) => {
+            if (key)
+              onChange({ ...value, content: setChordKey(value.content, key) });
+          }}
+          emptyLabel="Não informado"
+        />
+      )}
       <label htmlFor={id + "content"}>
         {contentLabel}
         <textarea

@@ -179,6 +179,51 @@
   gap: 14px;
 }
 .event-choices,
+.event-song-info {
+  flex: 1;
+  min-width: 0;
+}
+.event-key-controls,
+.chord-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 12px 0;
+}
+.chord-key-select {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12px;
+}
+.chord-key-select span {
+  overflow-wrap: anywhere;
+}
+.chord-key-select select {
+  font: inherit;
+  font-size: 16px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 7px;
+  max-width: 100%;
+}
+.chord-view {
+  padding: 0 16px 12px;
+  min-width: 0;
+}
+.chord-controls > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.chord-view .song-content {
+  margin: 12px 0 0;
+  padding: 12px 0;
+}
 .event-selection {
   padding: 0;
   list-style: none;

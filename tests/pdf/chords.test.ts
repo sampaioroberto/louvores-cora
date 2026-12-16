@@ -7,6 +7,21 @@ import { fixtureFonts } from "./fontFixtures";
 import { makePrintSongs } from "./fixtures";
 import { textFonts } from "./textFonts";
 import { pdfContents } from "./pdfContents";
+it("prints structured chords as chord lines and shows their key without source markup", async () => {
+  const result = await generateChordsPdf(
+    makePrintSongs("chords", "{key: D}\n[D]Voz [Bm]e paz").slice(0, 1),
+    fixtureFonts,
+  );
+  expect(result.ok).toBe(true);
+  if (result.ok) {
+    const text = (await pdfContents(result.bytes))[0]
+      .map((p) => p.text)
+      .join(" ");
+    expect(text).toContain("Tom: D");
+    expect(text).toContain("Bm");
+    expect(text).not.toContain("[D]");
+  }
+});
 it.each([1, 3, 5, 9])(
   "prints %i chord songs on separate pages in the chosen order",
   async (count) => {

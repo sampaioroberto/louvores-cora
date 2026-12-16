@@ -1,4 +1,5 @@
 import type { Song, CatalogQuery } from "./types";
+import { renderChordContent } from "../chords/model";
 export function searchable(text: string): string {
   return text
     .normalize("NFD")
@@ -15,7 +16,9 @@ export function filterSongs(songs: Song[], query: CatalogQuery): Song[] {
         s.status === "published" &&
         s.kind === query.kind &&
         (normalized(s.title).includes(term) ||
-          normalized(s.content).includes(term)),
+          normalized(
+            s.kind === "chords" ? renderChordContent(s.content) : s.content,
+          ).includes(term)),
     )
     .sort(
       (a, b) =>

@@ -8,6 +8,8 @@ import type {
   EventSong,
 } from "../events/types";
 import { validateEvent } from "../events/model";
+import { validKey } from "../chords/model";
+import { validSongKeys } from "../chords/song";
 type Row = Database["public"]["Tables"]["events"]["Row"];
 const columns = "id,title,event_date,status,created_at,updated_at";
 function checked<T>(result: { data: T; error: unknown }): T {
@@ -45,6 +47,15 @@ function event(row: Row): ArchiveEvent {
       content: value.content,
       artist: typeof value.artist === "string" ? value.artist : "",
       kind: value.kind as EventSong["kind"],
+      ...Object.fromEntries(
+        ["sourceKey", "eventKey"].flatMap((key) => {
+          const tone = value[key];
+          if (tone === undefined || tone === null) return [];
+          if (typeof tone !== "string" || !validKey(tone))
+            throw Error("Tom de cifra inválido.");
+          return [[key, tone]];
+        }),
+      ),
     };
   });
   return { ...summary(row), songs };
@@ -88,27 +99,42 @@ export function createEventRepository(
     save: async (input: EventInput) => {
       const invalid = validateEvent(input);
       if (invalid) throw Error(invalid);
+      if (!validSongKeys(input.songKeys ?? {}))
+        throw Error("Confira os tons das cifras.");
+      const matches = (known: ArchiveEvent) =>
+        known.title === input.title.trim() &&
+        known.date === input.date &&
+        known.status === input.status &&
+        JSON.stringify(known.songs.map((s) => s.id)) ===
+          JSON.stringify(input.songIds) &&
+        Object.entries(input.songKeys ?? {}).every(([id, keys]) => {
+          const s = known.songs.find((s) => s.id === id);
+          return (
+            !!s &&
+            (s.sourceKey ?? null) === keys.sourceKey &&
+            (s.eventKey ?? null) === keys.eventKey
+          );
+        });
       const result = await client.rpc("save_event", {
         p_event: {
           id: input.id,
           title: input.title.trim(),
           date: input.date,
           status: input.status,
+          songKeys: input.songKeys ?? {},
         },
         p_song_ids: input.songIds,
       });
-      if (!result.error) return event(result.data as unknown as Row);
+      if (!result.error) {
+        const saved = event(result.data as unknown as Row);
+        if (matches(saved)) return saved;
+        throw Error(
+          "Não foi possível confirmar os tons do evento. Seus dados continuam aqui; tente novamente.",
+        );
+      }
       try {
         const known = await get(input.id, true);
-        if (
-          known &&
-          known.title === input.title.trim() &&
-          known.date === input.date &&
-          known.status === input.status &&
-          JSON.stringify(known.songs.map((s) => s.id)) ===
-            JSON.stringify(input.songIds)
-        )
-          return known;
+        if (known && matches(known)) return known;
       } catch {
         /* Keep the original editor and ID for an uncertain write. */
       }

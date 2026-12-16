@@ -2,6 +2,7 @@ import type { PrintSong, FontSource, PdfResult, PdfIssue } from "./types";
 import { normalizeText } from "../import/normalize";
 import { createPdfFont, unsupportedGlyphs } from "./fonts";
 import { PAGE, textBlock, drawLines } from "./text";
+import { renderChordContent } from "../chords/model";
 export async function generateChordsPdf(
   songs: readonly PrintSong[],
   fonts: FontSource,
@@ -49,7 +50,7 @@ export async function composeChords(
     ...s,
     title: normalizeText(s.title),
     artist: normalizeText(s.artist),
-    content: normalizeText(s.content),
+    content: renderChordContent(normalizeText(s.content)),
   }));
   const glyphs = [
     ...unsupportedGlyphs(normalized, font),

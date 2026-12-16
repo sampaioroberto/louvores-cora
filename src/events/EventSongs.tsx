@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { EventSong } from "./types";
+import { useChordKeys } from "../chords/useChordKeys";
+import { ChordView } from "../chords/ChordView";
 export function EventSongs({
   songs,
   label,
@@ -10,6 +12,7 @@ export function EventSongs({
   onCompose: (songs: EventSong[]) => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const tones = useChordKeys();
   const singular = label === "Letras" ? "letra" : "cifra";
   return (
     <section className="event-song-group" aria-label={label + " do evento"}>
@@ -18,7 +21,7 @@ export function EventSongs({
         <button
           className="button primary"
           disabled={!songs.length}
-          onClick={() => onCompose(songs)}
+          onClick={() => onCompose(songs.map(tones.printable))}
         >
           PDF das {label.toLowerCase()}
         </button>
@@ -47,20 +50,28 @@ export function EventSongs({
                 <button
                   className="button secondary event-single-pdf"
                   aria-label={`PDF da ${singular} ${song.title}`}
-                  onClick={() => onCompose([song])}
+                  onClick={() => onCompose([tones.printable(song)])}
                 >
                   PDF
                 </button>
               </div>
-              {expanded === song.id && (
-                <pre
-                  className={
-                    "song-content " + (singular === "cifra" ? "mono" : "")
-                  }
-                >
-                  {song.content}
-                </pre>
-              )}
+              {expanded === song.id &&
+                (song.kind === "chords" ? (
+                  <ChordView
+                    song={song}
+                    tone={tones.keyFor(song)}
+                    onTone={(key) => tones.change(song, key)}
+                    event
+                  />
+                ) : (
+                  <pre
+                    className={
+                      "song-content " + (singular === "cifra" ? "mono" : "")
+                    }
+                  >
+                    {song.content}
+                  </pre>
+                ))}
             </article>
           ))}
         </div>

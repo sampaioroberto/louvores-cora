@@ -12,6 +12,7 @@ Endereço público: https://sampaioroberto.github.io/louvores-cora/.
 - Prévia do próprio PDF e download no navegador.
 - Upload múltiplo DOCX/PDF: até 20 arquivos de 10 MiB, com revisão editável e publicação explícita. PDFs de cifras são separados por página, com sugestão de continuação e opções para juntar ou separar antes de salvar; cada música guarda apenas as páginas de origem correspondentes.
 - Consulta pública por Visualizar letra ou Visualizar cifra, sem precisar selecionar músicas ou gerar PDF.
+- Cifras com tom original informado permitem transposição. A administração pode salvar um tom para cada música do evento; visitantes podem escolher outro tom apenas na própria consulta e nos PDFs, com opção de restaurar o tom do evento ou do acervo. O conteúdo original é preservado.
 - Cadastro manual de letras e cifras, com título em negrito na tela e no PDF. Após publicar, o formulário é limpo para a próxima música.
 - Na revisão, remova músicas individuais do lote ou marque todos os itens completos como revisados antes de publicar. Os formulários pedem apenas título, tipo e conteúdo; a busca pública encontra títulos e trechos, sem distinguir maiúsculas ou acentos.
 - Acervo público no Supabase com rascunhos e arquivos originais privados. As regras do banco autorizam apenas a conta administrativa.
@@ -45,6 +46,8 @@ Siga [as instruções do GitHub Pages](docs/publication.md). O workflow valida o
 
 ## Limites da importação
 
-Word é lido como texto a partir do XML, sem executar HTML. PDF é reconstruído a partir das posições dos textos selecionáveis. Fontes, imagens, tabelas e layouts complexos dos originais não são copiados fielmente; confira sempre a revisão, especialmente em cifras. Arquivos sem texto útil podem ser cadastrados por colagem manual, sem anexar o original que falhou. Não há OCR ou transposição. PDFs de cifras podem ser separados por página e reunidos em continuação; documentos com várias letras exigem divisão manual na revisão do evento.
+Word é lido como texto a partir do XML, sem executar HTML. PDF é reconstruído a partir das posições dos textos selecionáveis. Fontes, imagens, tabelas e layouts complexos dos originais não são copiados fielmente; confira sempre a revisão, especialmente em cifras. Arquivos sem texto útil podem ser cadastrados por colagem manual, sem anexar o original que falhou. Não há OCR. PDFs de cifras podem ser separados por página e reunidos em continuação; documentos com várias letras exigem divisão manual na revisão do evento.
+
+A transposição reconhece acordes em linhas acima da letra e acordes entre colchetes, como `[C]`, incluindo baixos como `G/B`. Informe o tom original no cadastro ou no evento quando ele não estiver no texto (`Tom: C` ou `{key: C}`). Confira a prévia após importar: notações desconhecidas e tablaturas são preservadas, e a conversão não interpreta partituras ou imagens.
 
 Os arquivos das fontes e a licença OFL acompanham o código em public/fonts/. Veja também a [especificação](docs/superpowers/specs/2026-10-20-acervo-musical-design.md), o [plano](docs/superpowers/plans/2026-10-20-acervo-musical-implementation.md) e o [registro de verificação](docs/verification.md).

@@ -186,11 +186,13 @@ export function EventDetail({
           </header>
           <div className="event-public-grid">
             <EventSongs
+              key={event.id + event.updatedAt + "lyrics"}
               songs={event.songs.filter((song) => song.kind === "lyrics")}
               label="Letras"
               onCompose={compose}
             />
             <EventSongs
+              key={event.id + event.updatedAt + "chords"}
               songs={event.songs.filter((song) => song.kind === "chords")}
               label="Cifras"
               onCompose={compose}

@@ -153,6 +153,14 @@ function AppContent() {
             <CatalogPage repository={services.repository} onCompose={compose} />
           </>
         )}
+      </Suspense>
+      <Suspense
+        fallback={
+          <p className="status" role="status">
+            Preparando a prévia…
+          </p>
+        }
+      >
         {composition && (
           <PdfComposer
             songs={composition.songs}

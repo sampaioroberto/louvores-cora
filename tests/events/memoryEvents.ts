@@ -29,7 +29,18 @@ export function memoryEvents(catalog: () => Song[] = () => []) {
         title: input.title.trim(),
         date: input.date,
         status: input.status,
-        songs: snapshotSelection(input.songIds, catalog(), previous?.songs),
+        songs: snapshotSelection(input.songIds, catalog(), previous?.songs).map(
+          (song) => {
+            const keys = input.songKeys?.[song.id];
+            return keys
+              ? {
+                  ...song,
+                  sourceKey: keys.sourceKey ?? undefined,
+                  eventKey: keys.eventKey ?? undefined,
+                }
+              : song;
+          },
+        ),
         createdAt: previous?.createdAt ?? new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };

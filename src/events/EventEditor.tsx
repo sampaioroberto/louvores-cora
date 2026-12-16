@@ -6,6 +6,8 @@ import type { ArchiveEvent, EventRepository, EventSong } from "./types";
 import { validateEvent, songTitleKey, moveEventSong } from "./model";
 import { EventImporter } from "./EventImporter";
 import { useEditorLeaveGuard } from "../app/NavigationGuard";
+import { KeySelect } from "../chords/KeySelect";
+import { sourceKey, songKeys, printableChord } from "../chords/song";
 export function EventEditor({
   songsRepo,
   eventsRepo,
@@ -35,8 +37,16 @@ export function EventEditor({
   const dirty =
     date !== (initial?.date ?? "") ||
     pending > 0 ||
-    JSON.stringify(selected.map((song) => song.id)) !==
-      JSON.stringify(initial?.songs.map((song) => song.id) ?? []);
+    JSON.stringify(
+      selected.map((song) => [song.id, song.sourceKey, song.eventKey]),
+    ) !==
+      JSON.stringify(
+        initial?.songs.map((song) => [
+          song.id,
+          song.sourceKey,
+          song.eventKey,
+        ]) ?? [],
+      );
   const requestLeave = useEditorLeaveGuard(dirty, busy || importBusy);
   const importedSongs = useRef(new Map<string, AdminSong>());
   useEffect(() => {
@@ -103,6 +113,7 @@ export function EventEditor({
       date,
       status,
       songIds: selected.map((song) => song.id),
+      songKeys: songKeys(selected),
     };
     const invalid = validateEvent(input);
     if (invalid) {
@@ -238,12 +249,59 @@ export function EventEditor({
                   <ol className="event-selection">
                     {group.map((song, index) => (
                       <li key={song.id}>
-                        <details>
-                          <summary>{song.title}</summary>
-                          <pre className={type === "chords" ? "mono" : ""}>
-                            {song.content}
-                          </pre>
-                        </details>
+                        <div className="event-song-info">
+                          <details>
+                            <summary>{song.title}</summary>
+                            <pre className={type === "chords" ? "mono" : ""}>
+                              {type === "chords"
+                                ? printableChord(song).content
+                                : song.content}
+                            </pre>
+                          </details>
+                          {type === "chords" && (
+                            <div className="event-key-controls">
+                              <KeySelect
+                                label={`Tom original de ${song.title}`}
+                                value={sourceKey(song) ?? ""}
+                                disabled={busy}
+                                emptyLabel="Não informado"
+                                onChange={(key) =>
+                                  setSelected((current) =>
+                                    current.map((s) =>
+                                      s.id === song.id
+                                        ? {
+                                            ...s,
+                                            sourceKey: key || undefined,
+                                            eventKey: undefined,
+                                          }
+                                        : s,
+                                    ),
+                                  )
+                                }
+                              />
+                              <KeySelect
+                                label={`Tom do evento de ${song.title}`}
+                                value={song.eventKey ?? ""}
+                                sourceKey={sourceKey(song) ?? undefined}
+                                disabled={busy || !sourceKey(song)}
+                                emptyLabel={
+                                  sourceKey(song)
+                                    ? `Original (${sourceKey(song)})`
+                                    : "Informe o tom original"
+                                }
+                                onChange={(key) =>
+                                  setSelected((current) =>
+                                    current.map((s) =>
+                                      s.id === song.id
+                                        ? { ...s, eventKey: key || undefined }
+                                        : s,
+                                    ),
+                                  )
+                                }
+                              />
+                            </div>
+                          )}
+                        </div>
                         <div className="record-actions">
                           <button
                             className="icon-button"

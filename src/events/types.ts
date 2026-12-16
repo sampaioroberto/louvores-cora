@@ -1,6 +1,10 @@
 import type { PrintSong } from "../pdf/types";
 import type { SongStatus } from "../catalog/types";
-export type EventSong = PrintSong;
+export type EventSong = PrintSong & { sourceKey?: string; eventKey?: string };
+export type EventSongKeys = {
+  sourceKey: string | null;
+  eventKey: string | null;
+};
 export type EventSummary = {
   id: string;
   title: string;
@@ -16,6 +20,7 @@ export type EventInput = {
   date: string;
   status: SongStatus;
   songIds: string[];
+  songKeys?: Record<string, EventSongKeys>;
 };
 export interface PublicEventRepository {
   listPublished(): Promise<EventSummary[]>;
