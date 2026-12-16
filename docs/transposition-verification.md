@@ -1,0 +1,15 @@
+# Verificação da transposição
+
+Data: 16/12/2026. Base: 49a9974. Implementação: 26cdaff.
+
+O acervo mantém o texto e o tom original. Cada cópia de cifra no evento pode guardar `sourceKey` e `eventKey`; a escolha pessoal existe apenas na memória da consulta e é aplicada às cópias enviadas para o PDF. O RPC mantém as permissões existentes e rejeita metadados inválidos. O cliente confere a resposta para não confirmar tons ignorados por um servidor antigo.
+
+Foram aprovados 108 testes unitários e de componentes e a compilação de produção com a configuração pública do projeto. No Supabase local, passaram quatro testes de integração e oito verificações SQL, incluindo bloqueio de outra conta, preservação histórica e rejeição atômica de modo incompatível. Não foram criados dados de teste em produção.
+
+A conferência local pelo navegador CUA salvou uma cifra com origem C e evento D, mudou a consulta para E e conferiu a prévia e o download do PDF em E. Fechar a primeira prévia mantém o tom pessoal. A restauração retorna ao tom do evento. A primeira abertura do PDF tinha um `Suspense` compartilhado com a rota; ele foi separado e a regressão passou após falhar antes da correção.
+
+A revisão independente encontrou duas falhas: nomes de acordes mais longos podiam inserir espaços nas palavras, e anotações como `(2x)` impediam reconhecer a linha de acordes. As regressões falharam antes das correções e passaram depois. Colisões agora usam outra linha de acordes, preservando as palavras. O revisor verificou as correções e o isolamento da prévia, sem bloqueadores restantes.
+
+Limites: a interpretação aceita acordes acima da letra e marcação inline como `[C]`, com inversões e extensões usuais. Não interpreta imagens ou partituras. Notações desconhecidas e tablaturas são preservadas. Uma cifra sem tom original continua legível; a administração precisa informar esse tom para habilitar a transposição. Maior e menor não são intercambiados.
+
+Validação completa no GitHub Actions e migração de produção: pendentes ao registrar esta etapa. A publicação depende da aplicação de `202612160001_event_keys.sql` no Supabase.
