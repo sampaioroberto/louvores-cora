@@ -1,6 +1,7 @@
 import type { EventSong } from "../events/types";
 import { KeySelect } from "./KeySelect";
 import { sourceKey, defaultKey, printableChord } from "./song";
+import { ChordText } from "./ChordText";
 export function ChordView({
   song,
   tone,
@@ -38,9 +39,7 @@ export function ChordView({
       ) : (
         <p className="catalog-hint">Tom original não informado.</p>
       )}
-      <pre className="song-content mono">
-        {printableChord(song, tone ?? undefined).content}
-      </pre>
+      <ChordText content={printableChord(song, tone ?? undefined).content} />
     </div>
   );
 }

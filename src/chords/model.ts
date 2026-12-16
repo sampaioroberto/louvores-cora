@@ -154,7 +154,10 @@ function chordLine(line: string): Token[] | null {
   return found.length ? found : null;
 }
 export function chordSpans(line: string): { start: number; text: string }[] {
-  return (chordLine(line) ?? []).map(token => ({start: token.start + token.prefix.length, text: token.core}));
+  return (chordLine(line) ?? []).map((token) => ({
+    start: token.start + token.prefix.length,
+    text: token.core,
+  }));
 }
 function inlineLine(
   line: string,

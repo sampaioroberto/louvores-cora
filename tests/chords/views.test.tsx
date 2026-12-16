@@ -24,7 +24,9 @@ it("starts in the event key and applies personal choices to individual and compl
   fireEvent.change(screen.getByLabelText("Tom de Paz"), {
     target: { value: "E" },
   });
-  expect(screen.getByText(/E B\/D#/)).toBeVisible();
+  expect(document.querySelector("pre.song-content")).toHaveTextContent(
+    /E B\/D#/,
+  );
   fireEvent.click(screen.getByRole("button", { name: "PDF da cifra Paz" }));
   expect(pdf.mock.calls[0][0][0].content).toContain("Tom: E");
   fireEvent.click(screen.getByRole("button", { name: "PDF das cifras" }));

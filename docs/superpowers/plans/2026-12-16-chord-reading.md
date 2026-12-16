@@ -22,17 +22,17 @@
 
 ### Task 1: Formatação na transposição
 Files: src/chords/model.ts; tests/chords/model.test.ts; tests/pdf/chords.test.ts.
-- [ ] RED para introdução A2 A4 e progressão C D com nomes maiores, uma única linha, sem alterar palavras.
-- [ ] GREEN com uma linha, espaçamento mínimo e colunas originais quando possível. Suite e commit.
+- [x] RED para introdução A2 A4 e progressão C D com nomes maiores, uma única linha, sem alterar palavras.
+- [x] GREEN com uma linha, espaçamento mínimo e colunas originais quando possível. Suite e commit.
 
 ### Task 2: Sugestão local
 Files: src/chords/model.ts; src/chords/infer.ts; src/admin/SongFields.tsx; tests/chords/infer.test.ts; tests/chords/suggestion.test.tsx.
 Interfaces: chordSpans(line):{start:number;text:string}[]; suggestChordKey(content):{key:string;confidence:'high'|'low'}|null.
-- [ ] RED: C/G/A/Am/Bb, inversões/extensões, texto sem acordes e ambiguidade; formulário sugere sem gravar, aceita proposta, respeita tom existente.
-- [ ] GREEN algoritmo por função harmônica e ação explícita Usar. Suite e commit.
+- [x] RED: C/G/A/Am/Bb, inversões/extensões, texto sem acordes e ambiguidade; formulário sugere sem gravar, aceita proposta, respeita tom existente.
+- [x] GREEN algoritmo por função harmônica e ação explícita Usar. Suite e commit.
 
 ### Task 3: Destaque e publicação
 Files: src/chords/ChordText.tsx; src/chords/ChordView.tsx; src/events/EventEditor.tsx; src/app/styles.css; src/pdf/chords.ts; tests/chords/highlight.test.tsx; tests/pdf/chords.test.ts; e2e/transposition.spec.ts; README.
-- [ ] RED: HTML real destaca apenas acordes; PDF mantém palavras/coordenadas e distingue acordes pela fonte/cor.
-- [ ] GREEN componente com spans seguros e segmentos PDF. Teste navegador CI para sugestão, bemóis e PDF; CUA visual local.
+- [x] RED: HTML real destaca apenas acordes; PDF mantém palavras/coordenadas e distingue acordes pela fonte/cor.
+- [x] GREEN componente com spans seguros e segmentos PDF. Teste navegador CI para sugestão, bemóis e PDF; CUA visual local.
 - [ ] Revisão independente, correções RED/GREEN, suite/build/CI/deploy e conferência pública.

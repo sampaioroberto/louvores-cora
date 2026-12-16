@@ -12,6 +12,8 @@ Endereço público: https://sampaioroberto.github.io/louvores-cora/.
 - Prévia do próprio PDF e download no navegador.
 - Upload múltiplo DOCX/PDF: até 20 arquivos de 10 MiB, com revisão editável e publicação explícita. PDFs de cifras são separados por página, com sugestão de continuação e opções para juntar ou separar antes de salvar; cada música guarda apenas as páginas de origem correspondentes.
 - Consulta pública por Visualizar letra ou Visualizar cifra, sem precisar selecionar músicas ou gerar PDF.
+- Ao cadastrar ou importar uma cifra sem tom informado, o formulário sugere um tom pelos acordes. Use o botão para aceitar ou escolha outro; sugestões incertas pedem conferência. Nenhum serviço externo é usado para essa análise.
+- Acordes reconhecidos aparecem em laranja e negrito, na consulta e no PDF. A transposição mantém cada linha e a ordem dos acordes, ajustando somente o espaço necessário quando os nomes crescem.
 - Cifras com tom original informado permitem transposição. A administração pode salvar um tom para cada música do evento; visitantes podem escolher outro tom apenas na própria consulta e nos PDFs, com opção de restaurar o tom do evento ou do acervo. O conteúdo original é preservado.
 - Cadastro manual de letras e cifras, com título em negrito na tela e no PDF. Após publicar, o formulário é limpo para a próxima música.
 - Na revisão, remova músicas individuais do lote ou marque todos os itens completos como revisados antes de publicar. Os formulários pedem apenas título, tipo e conteúdo; a busca pública encontra títulos e trechos, sem distinguir maiúsculas ou acentos.

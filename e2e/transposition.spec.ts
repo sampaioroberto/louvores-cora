@@ -19,10 +19,11 @@ test("keeps original, event and personal keys isolated and prints the personal k
   await page.getByRole("textbox", { name: "Título", exact: true }).fill(title);
   await page
     .getByRole("textbox", { name: "Cifra", exact: true })
-    .fill("[Intro] C G/B\nC G/B\nVoz autoral para testar");
-  await page
-    .getByRole("combobox", { name: "Tom original", exact: true })
-    .selectOption("C");
+    .fill("[Intro] C F C G/B\nC Am F G C\nVoz autoral para testar");
+  await page.getByRole("button", { name: "Usar tom C", exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Tom original", exact: true }),
+  ).toHaveValue("C");
   await page
     .getByRole("checkbox", {
       name: "Conferi o texto, as quebras de linha e o alinhamento.",
@@ -76,7 +77,19 @@ test("keeps original, event and personal keys isolated and prints the personal k
   });
   await expect(tone).toHaveValue("D");
   await tone.selectOption("E");
-  await expect(page.locator("pre.song-content")).toContainText("E B/D#");
+  await expect(page.locator("pre.song-content")).toContainText("E A E B/D#");
+  await tone.selectOption("Db");
+  await expect(page.locator("pre.song-content")).toHaveText(
+    "Tom: Db\n[Intro] Db Gb Db Ab/C\nDb Bbm Gb Ab Db\nVoz autoral para testar",
+  );
+  await expect(page.locator(".chord-symbol").first()).toHaveCSS(
+    "font-weight",
+    "700",
+  );
+  await expect(page.locator(".chord-symbol").first()).toHaveCSS(
+    "color",
+    "rgb(180, 83, 9)",
+  );
   await page
     .getByRole("button", { name: "PDF das cifras", exact: true })
     .click();
@@ -90,9 +103,9 @@ test("keeps original, event and personal keys isolated and prints the personal k
     .flat()
     .map((p) => p.text)
     .join(" ");
-  expect(text).toContain("Tom: E");
+  expect(text).toContain("Tom: Db");
   expect(text).toContain("[Intro]");
-  expect(text).toContain("B/D#");
+  expect(text).toContain("Ab/C");
   await page
     .getByRole("button", { name: "Fechar prévia", exact: true })
     .click();

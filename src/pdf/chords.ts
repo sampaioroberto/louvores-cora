@@ -2,7 +2,8 @@ import type { PrintSong, FontSource, PdfResult, PdfIssue } from "./types";
 import { normalizeText } from "../import/normalize";
 import { createPdfFont, unsupportedGlyphs } from "./fonts";
 import { PAGE, textBlock, drawLines } from "./text";
-import { renderChordContent } from "../chords/model";
+import { renderChordContent, chordSpans } from "../chords/model";
+import { rgb } from "pdf-lib";
 export async function generateChordsPdf(
   songs: readonly PrintSong[],
   fonts: FontSource,
@@ -129,13 +130,23 @@ export async function composeChords(
         top = PAGE.height - PAGE.margin;
         addHeading(true);
       }
-      drawLines(
-        page,
-        font,
-        [{ text: line, size: 11, top: 0 }],
-        PAGE.margin,
-        top,
-      );
+      let cursor = 0;
+      const drawPart = (text: string, start: number, chord: boolean) => {
+        if (!text) return;
+        page.drawText(text, {
+          x: PAGE.margin + font.widthOfTextAtSize(line.slice(0, start), 11),
+          y: top - font.heightAtSize(11, { descender: false }),
+          size: 11,
+          font: chord ? bold : font,
+          color: chord ? rgb(180 / 255, 83 / 255, 9 / 255) : rgb(0, 0, 0),
+        });
+      };
+      for (const span of chordSpans(line)) {
+        drawPart(line.slice(cursor, span.start), cursor, false);
+        drawPart(span.text, span.start, true);
+        cursor = span.start + span.text.length;
+      }
+      drawPart(line.slice(cursor), cursor, false);
       top -= 13.2;
     }
   }

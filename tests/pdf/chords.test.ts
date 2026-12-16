@@ -1,12 +1,53 @@
 // @vitest-environment node
 import { it, expect } from "vitest";
-import { PDFDocument } from "pdf-lib";
+import {
+  PDFDocument,
+  PDFArray,
+  PDFRawStream,
+  decodePDFRawStream,
+} from "pdf-lib";
 import { generateChordsPdf } from "../../src/pdf/chords";
 import { normalizeText } from "../../src/import/normalize";
 import { fixtureFonts } from "./fontFixtures";
 import { makePrintSongs } from "./fixtures";
 import { textFonts } from "./textFonts";
 import { pdfContents } from "./pdfContents";
+import { renderChordContent } from "../../src/chords/model";
+it("prints accidentals in one row with bold colored chords and regular lyrics", async () => {
+  const result = await generateChordsPdf(
+    makePrintSongs(
+      "chords",
+      renderChordContent("Tom: A\n[Intro] A2 A4 A2 A4\nA E\nVoz autoral", "Bb"),
+    ).slice(0, 1),
+    fixtureFonts,
+  );
+  expect(result.ok).toBe(true);
+  if (result.ok) {
+    const parts = (await pdfContents(result.bytes))[0];
+    const intro = parts.find((p) => p.text.includes("[Intro]"))!;
+    const chords = parts
+      .filter((p) => p.y === intro.y)
+      .map((p) => p.text)
+      .join(" ");
+    expect(chords).toBe("[Intro] Bb2 Bb4 Bb2 Bb4");
+    const pdf = await PDFDocument.load(result.bytes);
+    const fs = textFonts(pdf, 0);
+    expect(fs.some((f) => f.includes("Bold"))).toBe(true);
+    expect(fs.filter((f) => f.includes("Bold"))).toHaveLength(7);
+    expect(fs.at(-1)).toContain("Regular");
+    // The PDF operator stream must actually set a non-black RGB fill for chords.
+    const contents = pdf.getPage(0).node.Contents();
+    const streams =
+      contents instanceof PDFArray ? contents.asArray() : [contents!];
+    const operators = streams
+      .map((ref) =>
+        decodePDFRawStream(pdf.context.lookup(ref) as PDFRawStream).decode(),
+      )
+      .map((b) => new TextDecoder().decode(b))
+      .join("\n");
+    expect(operators).toMatch(/0\.70588\d* 0\.32549\d* 0\.03529\d* rg/);
+  }
+});
 it("prints structured chords as chord lines and shows their key without source markup", async () => {
   const result = await generateChordsPdf(
     makePrintSongs("chords", "{key: D}\n[D]Voz [Bm]e paz").slice(0, 1),
@@ -73,7 +114,7 @@ it("continues a long song and starts the next song after it without blank pages"
     for (let i = 0; i < pdf.getPageCount(); i++) {
       const fonts = textFonts(pdf, i);
       expect(fonts[0]).toContain("Bold");
-      expect(fonts[1]).toContain("Regular");
+      expect(fonts[1]).toContain(i === 1 ? "Bold" : "Regular");
     }
   }
 });

@@ -8,6 +8,7 @@ import { EventImporter } from "./EventImporter";
 import { useEditorLeaveGuard } from "../app/NavigationGuard";
 import { KeySelect } from "../chords/KeySelect";
 import { sourceKey, songKeys, printableChord } from "../chords/song";
+import { ChordText } from "../chords/ChordText";
 export function EventEditor({
   songsRepo,
   eventsRepo,
@@ -252,11 +253,14 @@ export function EventEditor({
                         <div className="event-song-info">
                           <details>
                             <summary>{song.title}</summary>
-                            <pre className={type === "chords" ? "mono" : ""}>
-                              {type === "chords"
-                                ? printableChord(song).content
-                                : song.content}
-                            </pre>
+                            {type === "chords" ? (
+                              <ChordText
+                                className="mono"
+                                content={printableChord(song).content}
+                              />
+                            ) : (
+                              <pre>{song.content}</pre>
+                            )}
                           </details>
                           {type === "chords" && (
                             <div className="event-key-controls">

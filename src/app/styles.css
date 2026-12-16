@@ -421,6 +421,18 @@ h1 em {
   overflow-wrap: normal;
   overflow-x: auto;
 }
+.chord-symbol {
+  color: #b45309;
+  font-weight: 700;
+}
+.key-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 13px;
+  color: var(--green);
+}
 .selection-panel {
   border: 1px solid var(--line);
   background: var(--paper);
