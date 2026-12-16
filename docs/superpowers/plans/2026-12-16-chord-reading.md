@@ -35,4 +35,4 @@ Interfaces: chordSpans(line):{start:number;text:string}[]; suggestChordKey(conte
 Files: src/chords/ChordText.tsx; src/chords/ChordView.tsx; src/events/EventEditor.tsx; src/app/styles.css; src/pdf/chords.ts; tests/chords/highlight.test.tsx; tests/pdf/chords.test.ts; e2e/transposition.spec.ts; README.
 - [x] RED: HTML real destaca apenas acordes; PDF mantém palavras/coordenadas e distingue acordes pela fonte/cor.
 - [x] GREEN componente com spans seguros e segmentos PDF. Teste navegador CI para sugestão, bemóis e PDF; CUA visual local.
-- [ ] Revisão independente, correções RED/GREEN, suite/build/CI/deploy e conferência pública.
+- [x] Revisão independente, correções RED/GREEN, suite/build/CI/deploy e conferência pública.
