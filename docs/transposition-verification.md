@@ -12,4 +12,6 @@ A revisão independente encontrou duas falhas: nomes de acordes mais longos podi
 
 Limites: a interpretação aceita acordes acima da letra e marcação inline como `[C]`, com inversões e extensões usuais. Não interpreta imagens ou partituras. Notações desconhecidas e tablaturas são preservadas. Uma cifra sem tom original continua legível; a administração precisa informar esse tom para habilitar a transposição. Maior e menor não são intercambiados.
 
-Validação completa no GitHub Actions e migração de produção: pendentes ao registrar esta etapa. A publicação depende da aplicação de `202612160001_event_keys.sql` no Supabase.
+A [validação completa no GitHub Actions](https://github.com/sampaioroberto/louvores-cora/actions/runs/49792385811) passou sobre 26cdaff: 108 testes unitários/componentes, quatro de integração, oito verificações SQL e 12 cenários de navegador, incluindo transposição e PDF em viewport de 390 px.
+
+Migração de produção e publicação pendentes: o painel exige autenticação do proprietário. A publicação depende da aplicação de `202612160001_event_keys.sql` no Supabase.
