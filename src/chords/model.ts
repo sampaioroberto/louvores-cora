@@ -123,13 +123,20 @@ type Token = {
 };
 function chordLine(line: string): Token[] | null {
   const found: Token[] = [];
-  for (const match of line.matchAll(/\S+/g)) {
+  for (const match of line.matchAll(
+    /\[(?:Intro|Solo|Instrumental|Final|Interlúdio|Refrão|Pré-Refrão|Verso|Estrofe|Ponte)(?:\s+\d+)?\]|\S+/gi,
+  )) {
     const token = match[0];
     if (
       /^(?:[|:/()[\]\d.\-]+|N\.?C\.?|\(?\d+x\)?|\[\d+x\]|x\d+|\(bis\))$/i.test(
         token,
       ) ||
-      /^(?:Intro|Solo|Instrumental|Final|Interlúdio):$/i.test(token)
+      /^\[(?:Intro|Solo|Instrumental|Final|Interlúdio|Refrão|Pré-Refrão|Verso|Estrofe|Ponte)(?:\s+\d+)?\]$/i.test(
+        token,
+      ) ||
+      /^(?:Intro|Solo|Instrumental|Final|Interlúdio|Refrão|Pré-Refrão|Verso|Estrofe|Ponte):$/i.test(
+        token,
+      )
     )
       continue;
     const prefix = token.match(/^[|:(\[]*/)?.[0] ?? "";

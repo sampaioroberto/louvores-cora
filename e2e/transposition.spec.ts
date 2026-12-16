@@ -19,7 +19,7 @@ test("keeps original, event and personal keys isolated and prints the personal k
   await page.getByRole("textbox", { name: "Título", exact: true }).fill(title);
   await page
     .getByRole("textbox", { name: "Cifra", exact: true })
-    .fill("C G/B\nVoz autoral para testar");
+    .fill("[Intro] C G/B\nC G/B\nVoz autoral para testar");
   await page
     .getByRole("combobox", { name: "Tom original", exact: true })
     .selectOption("C");
@@ -91,6 +91,7 @@ test("keeps original, event and personal keys isolated and prints the personal k
     .map((p) => p.text)
     .join(" ");
   expect(text).toContain("Tom: E");
+  expect(text).toContain("[Intro]");
   expect(text).toContain("B/D#");
   await page
     .getByRole("button", { name: "Fechar prévia", exact: true })

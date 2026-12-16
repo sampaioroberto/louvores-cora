@@ -47,6 +47,17 @@ it("transposes annotated repetitions without changing their annotations", () => 
   expect(output).toContain("D A (2x)");
   expect(output).toContain("Verso");
 });
+it("transposes chords after section labels while preserving the labels", () => {
+  const output = renderChordContent(
+    "Tom: A\n[Intro] A2 A4\n[Refrão 1] A E\nVoz autoral\n[Texto desconhecido] A E",
+    "B",
+  );
+  expect(output).toContain("[Intro] B2 B4");
+  expect(output).toContain("[Refrão 1] B F#");
+  expect(output).toContain("Voz autoral");
+  expect(output).toContain("[Texto desconhecido] A E");
+  expect(renderChordContent("Tom: C\n[C G]\nVerso", "D")).toContain("[D A]");
+});
 it("keeps original content unchanged, handles minor keys and forbids missing or different mode", () => {
   const original = "Tom: Am\nAm E7\nMinha canção";
   expect(renderChordContent(original, "Bm")).toContain("Bm F#7");

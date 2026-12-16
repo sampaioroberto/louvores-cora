@@ -15,3 +15,7 @@ Limites: a interpretação aceita acordes acima da letra e marcação inline com
 A [validação completa no GitHub Actions](https://github.com/sampaioroberto/louvores-cora/actions/runs/49792385811) passou sobre 26cdaff: 108 testes unitários/componentes, quatro de integração, oito verificações SQL e 12 cenários de navegador, incluindo transposição e PDF em viewport de 390 px.
 
 A migração `202612160001_event_keys.sql` foi aplicada no Supabase de produção pelo SQL Editor após o login do proprietário. As 14 músicas e os dois eventos mantiveram contagens e fingerprints idênticos antes/depois. RLS permaneceu habilitado; a função atualizada conserva `security invoker` e a verificação de administrador. Publicação em andamento.
+
+Na conferência do acervo real, uma introdução usava `[Intro]` junto dos acordes. O deploy foi interrompido antes da publicação para corrigir a identificação de seções conhecidas, incluindo `[Refrão 1]`. A regressão falhou antes da correção e os 109 testes locais passaram depois; rótulos desconhecidos continuam preservados.
+
+A revisão complementar identificou uma regressão em progressões como `[C G]`; o agrupamento foi restringido aos rótulos conhecidos. A nova asserção falhou antes da correção e passou depois. Revisão final sem bloqueadores, suite109/109 e build de produção aprovados. O cenário de navegador também inclui introdução na cifra.
