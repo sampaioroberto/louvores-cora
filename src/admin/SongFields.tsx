@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { SongDraft, SongKind } from "../catalog/types";
 import { KeySelect } from "../chords/KeySelect";
 import { readChordKey, setChordKey } from "../chords/model";
+import { suggestChordKey } from "../chords/infer";
 export function SongFields({
   value,
   onChange,
@@ -16,6 +17,10 @@ export function SongFields({
   autoFocusTitle?: boolean;
 }) {
   const id = useId();
+  const suggestion =
+    value.kind === "chords" && !readChordKey(value.content)
+      ? suggestChordKey(value.content)
+      : null;
   return (
     <div className="song-fields">
       <label htmlFor={id + "title"}>
@@ -55,6 +60,27 @@ export function SongFields({
           }}
           emptyLabel="Não informado"
         />
+      )}
+      {suggestion && (
+        <div className="key-suggestion">
+          <p>
+            Tom sugerido: {suggestion.key}
+            {suggestion.confidence === "low" ? " · confira antes de usar" : ""}
+          </p>
+          <button
+            className="text-button"
+            type="button"
+            disabled={disabled}
+            onClick={() =>
+              onChange({
+                ...value,
+                content: setChordKey(value.content, suggestion.key),
+              })
+            }
+          >
+            Usar tom {suggestion.key}
+          </button>
+        </div>
       )}
       <label htmlFor={id + "content"}>
         {contentLabel}
