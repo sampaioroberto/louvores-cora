@@ -28,9 +28,10 @@ export function suggestChordKey(content: string): Suggestion | null {
     })
     .map((c) => ({
       root: pitch(c.root),
+      bass: pitch(c.bass ?? c.root),
       quality: /^(?:dim|[º°ø])/.test(c.suffix)
         ? 2
-        : /^(?:min|m(?!aj))/.test(c.suffix)
+        : /^(?:min|m(?!aj)|-)/.test(c.suffix)
           ? 1
           : /sus|^5$/.test(c.suffix)
             ? -1
@@ -56,7 +57,12 @@ export function suggestChordKey(content: string): Suggestion | null {
           if (match) matched++;
           if (degree === 0 && c.quality === (minor ? 1 : 0))
             score +=
-              0.5 + (i === 0 ? 3 : 0) + (i === chords.length - 1 ? 4 : 0);
+              0.5 +
+              (i === 0 && c.bass === tonic ? 3 : 0) +
+              (i === chords.length - 1 && c.bass === tonic ? 4 : 0);
+          // A repeated slash bass can sustain the tonic under a different chord.
+          if (c.bass === tonic && c.root !== tonic)
+            score += 1 + (i === chords.length - 1 ? 3 : 0);
           const previous = chords[i - 1];
           if (
             previous &&
