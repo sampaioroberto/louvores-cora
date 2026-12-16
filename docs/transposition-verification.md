@@ -14,4 +14,4 @@ Limites: a interpretação aceita acordes acima da letra e marcação inline com
 
 A [validação completa no GitHub Actions](https://github.com/sampaioroberto/louvores-cora/actions/runs/49792385811) passou sobre 26cdaff: 108 testes unitários/componentes, quatro de integração, oito verificações SQL e 12 cenários de navegador, incluindo transposição e PDF em viewport de 390 px.
 
-Migração de produção e publicação pendentes: o painel exige autenticação do proprietário. A publicação depende da aplicação de `202612160001_event_keys.sql` no Supabase.
+A migração `202612160001_event_keys.sql` foi aplicada no Supabase de produção pelo SQL Editor após o login do proprietário. As 14 músicas e os dois eventos mantiveram contagens e fingerprints idênticos antes/depois. RLS permaneceu habilitado; a função atualizada conserva `security invoker` e a verificação de administrador. Publicação em andamento.
