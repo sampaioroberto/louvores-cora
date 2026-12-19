@@ -63,6 +63,26 @@ test("keeps original, event and personal keys isolated and prints the personal k
   await expect(
     page.getByText("Evento publicado.", { exact: true }),
   ).toBeVisible();
+  await page.goto("./#/admin");
+  await page.getByRole("combobox").selectOption("chords");
+  await page
+    .getByRole("button", { name: "Editar " + title, exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Conteúdo", exact: true })
+    .fill("Tom: C\n[Intro] C F C G/B\nC Am F G C\nNova revisão sincronizada");
+  await page
+    .getByRole("checkbox", {
+      name: "Conferi o conteúdo antes de publicar.",
+      exact: true,
+    })
+    .check();
+  await page
+    .getByRole("button", { name: "Publicar alterações", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Editar música", exact: true }),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Sair", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Entrar na administração", exact: true }),
@@ -80,7 +100,7 @@ test("keeps original, event and personal keys isolated and prints the personal k
   await expect(page.locator("pre.song-content")).toContainText("E A E B/D#");
   await tone.selectOption("Db");
   await expect(page.locator("pre.song-content")).toHaveText(
-    "Tom: Db\n[Intro] Db Gb Db Ab/C\nDb Bbm Gb Ab Db\nVoz autoral para testar",
+    "Tom: Db\n[Intro] Db Gb Db Ab/C\nDb Bbm Gb Ab Db\nNova revisão sincronizada",
   );
   await expect(page.locator(".chord-symbol").first()).toHaveCSS(
     "font-weight",
@@ -106,6 +126,7 @@ test("keeps original, event and personal keys isolated and prints the personal k
   expect(text).toContain("Tom: Db");
   expect(text).toContain("[Intro]");
   expect(text).toContain("Ab/C");
+  expect(text).toContain("Nova revisão sincronizada");
   await page
     .getByRole("button", { name: "Fechar prévia", exact: true })
     .click();

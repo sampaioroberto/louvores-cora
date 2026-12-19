@@ -1,9 +1,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(4);
+select extensions.plan(8);
 select extensions.ok((select relrowsecurity from pg_class where oid='public.events'::regclass),'events enforces RLS');
 select extensions.is(has_table_privilege('anon','public.events','INSERT'),false,'anonymous cannot create events');
 select extensions.is(has_function_privilege('anon','public.save_event(jsonb,uuid[])','EXECUTE'),false,'anonymous cannot save events');
 select extensions.is(has_function_privilege('anon','public.delete_event(uuid)','EXECUTE'),false,'anonymous cannot delete events');
+select extensions.is((select prosecdef from pg_proc where oid='public.current_event_song(jsonb,jsonb)'::regprocedure),false,'song merge is not privileged');
+select extensions.is((select prosecdef from pg_proc where oid='public.sync_song_events()'::regprocedure),false,'song sync is not privileged');
+select extensions.is(has_function_privilege('anon','public.current_event_song(jsonb,jsonb)','EXECUTE'),false,'anonymous cannot invoke merge helper');
+select extensions.is(has_function_privilege('authenticated','public.sync_song_events()','EXECUTE'),false,'clients cannot call sync trigger function');
 select * from extensions.finish();
 rollback;

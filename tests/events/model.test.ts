@@ -16,16 +16,67 @@ const song: Song = {
   createdAt: "",
   updatedAt: "",
 };
-it("copies ordered published songs and preserves historical versions after source edits or deletion", () => {
+it("refreshes published songs and keeps the last public copy after removal", () => {
   const original = snapshotSelection(["one"], [song]);
   song.content = "Alterada";
   expect(original[0].content).toBe("Versão do dia");
+  expect(snapshotSelection(["one"], [song], original)[0].content).toBe(
+    "Alterada",
+  );
   expect(snapshotSelection(["one"], [], original)).toEqual(original);
   expect(() => snapshotSelection(["one", "one"], [song])).toThrow(/repetida/);
   expect(() => snapshotSelection(["missing"], [song])).toThrow(/publicada/);
   expect(() =>
     snapshotSelection(["one"], [{ ...song, status: "draft" }]),
   ).toThrow(/publicada/);
+});
+it("refreshes source keys while preserving target pitch, order and manual corrections", () => {
+  const previous = [
+    {
+      ...song,
+      kind: "chords" as const,
+      content: "Tom: C\nC G\nVerso",
+      sourceKey: "C",
+      eventKey: "D",
+    },
+  ];
+  const source = {
+    ...song,
+    kind: "chords" as const,
+    content: "Tom: E\nE B\nRevisão",
+  };
+  expect(snapshotSelection(["one"], [source], previous)[0]).toMatchObject({
+    content: source.content,
+    sourceKey: "E",
+    eventKey: "D",
+  });
+  expect(
+    snapshotSelection(
+      ["one"],
+      [{ ...source, content: "Tom: Em\nEm B7\nRevisão" }],
+      previous,
+    )[0],
+  ).toMatchObject({ sourceKey: "Em", eventKey: "Dm" });
+  expect(
+    snapshotSelection(
+      ["one"],
+      [
+        {
+          ...song,
+          title: "Novo título",
+          kind: "chords",
+          content: previous[0].content,
+        },
+      ],
+      [{ ...previous[0], sourceKey: "F#" }],
+    )[0],
+  ).toMatchObject({ sourceKey: "F#", eventKey: "D" });
+  expect(
+    snapshotSelection(["one"], [{ ...source, status: "draft" }], previous),
+  ).toEqual(previous);
+  expect(snapshotSelection(["one"], [song], previous)[0]).not.toHaveProperty(
+    "eventKey",
+  );
 });
 it("validates civil dates and requires songs only for publication", () => {
   const input = {

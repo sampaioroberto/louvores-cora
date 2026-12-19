@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
-test("organizes a visit, imports a song into the archive, preserves snapshots and exposes both PDFs to visitors", async ({
+test("organizes a visit, imports and syncs archive revisions, and exposes both PDFs to visitors", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -164,7 +164,7 @@ test("organizes a visit, imports a song into the archive, preserves snapshots an
   expect(
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  // A later edit in the archive must not rewrite this visit's snapshot.
+  // Published archive revisions must automatically update this visit.
   await page.getByRole("link", { name: "Administração", exact: true }).click();
   await page
     .getByRole("button", { name: "Editar " + songTitle, exact: true })
@@ -195,10 +195,10 @@ test("organizes a visit, imports a song into the archive, preserves snapshots an
       exact: true,
     })
     .click();
-  await expect(page.getByText(/Voz e coração/)).toBeVisible();
+  await expect(page.getByText(/Voz e coração/)).toHaveCount(0);
   await expect(
     page.getByText("Versão alterada depois da visita", { exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   await page.getByRole("link", { name: "Acervo", exact: true }).click();
   await expect(
     page

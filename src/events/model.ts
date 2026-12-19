@@ -1,6 +1,7 @@
 import type { Song } from "../catalog/types";
 import type { EventInput, EventSong } from "./types";
 import { searchable } from "../catalog/search";
+import { readChordKey } from "../chords/model";
 export function songTitleKey(title: string) {
   return searchable(title).replace(/\s+/gu, " ");
 }
@@ -95,15 +96,29 @@ export function snapshotSelection(
     throw Error("Há uma música repetida no evento.");
   return ids.map((id) => {
     const saved = previous.find((s) => s.id === id);
-    if (saved) return { ...saved };
     const source = catalog.find((s) => s.id === id && s.status === "published");
+    if (!source && saved) return { ...saved };
     if (!source) throw Error("A música não está publicada no acervo.");
+    const sourceKey =
+      source.kind === "chords"
+        ? ((source.content === saved?.content ? saved.sourceKey : undefined) ??
+          readChordKey(source.content) ??
+          saved?.sourceKey ??
+          (saved ? readChordKey(saved.content) : null))
+        : null;
+    const eventKey =
+      sourceKey && saved?.eventKey
+        ? saved.eventKey.replace(/m$/, "") +
+          (sourceKey.endsWith("m") ? "m" : "")
+        : undefined;
     return {
       id: source.id,
       title: source.title,
       artist: source.artist,
       kind: source.kind,
       content: source.content,
+      ...(sourceKey ? { sourceKey } : {}),
+      ...(eventKey ? { eventKey } : {}),
     };
   });
 }

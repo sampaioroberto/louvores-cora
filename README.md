@@ -20,7 +20,7 @@ Endereço público: https://sampaioroberto.github.io/louvores-cora/.
 - Acervo público no Supabase com rascunhos e arquivos originais privados. As regras do banco autorizam apenas a conta administrativa.
 - Eventos: em Administração → Eventos → Organizar visita, informe a data, escolha músicas do acervo ou importe novas e ordene letras e cifras separadamente. O nome é sempre Cora. Novas músicas revisadas entram no acervo antes de serem adicionadas ao evento; títulos já existentes oferecem reutilização. Arquivos com várias letras podem ser divididos manualmente durante a revisão.
 - Ao adicionar uma música ao evento, a letra e a cifra publicadas com o mesmo título entram juntas, quando disponíveis. Cada versão pode ser retirada separadamente, sem duplicar a que já foi escolhida. A comparação ignora acentos, maiúsculas e espaços extras. Mover uma letra ou cifra sincroniza a ordem das músicas em comum na outra lista, preservando versões ausentes e músicas exclusivas.
-- Eventos publicados ficam na aba Eventos; o de maior data aparece na página inicial. Visitantes consultam músicas individuais e baixam PDFs individuais ou completos por tipo. Textos e ordem são preservados no evento, mesmo após alterações no acervo. Rascunhos permanecem privados.
+- Eventos publicados ficam na aba Eventos; o de maior data aparece na página inicial. Visitantes consultam músicas individuais e baixam PDFs individuais ou completos por tipo. Revisões publicadas no acervo atualizam automaticamente os eventos existentes, preservando seleção, ordem e tom alvo. Uma música despublicada ou excluída mantém sua última cópia pública no evento. Rascunhos permanecem privados.
 
 ## Executar localmente
 

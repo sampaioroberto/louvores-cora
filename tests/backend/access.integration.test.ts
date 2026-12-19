@@ -2,6 +2,7 @@ import { beforeAll, afterAll, it, expect } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { Client } from "pg";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createSupabaseRepository } from "../../src/backend/supabaseRepository";
 import { createAuth } from "../../src/backend/auth";
 import { createEventRepository } from "../../src/backend/eventRepository";
@@ -107,7 +108,7 @@ afterAll(async () => {
     await service.storage.from("originals").remove([ref.path]);
   }
 });
-it("protects event drafts and writes, preserves historical snapshots and rejects invalid updates atomically", async () => {
+it("protects event drafts and writes, refreshes published content and rejects invalid updates atomically", async () => {
   const songs = createSupabaseRepository(admin);
   const repo = createEventRepository(admin);
   const source = {
@@ -147,10 +148,13 @@ it("protects event drafts and writes, preserves historical snapshots and rejects
     (await other.rpc("delete_event", { p_id: eventId })).error,
   ).not.toBeNull();
   await songs.save({ ...source, content: "Texto editado" }, null);
+  expect(
+    (await createEventRepository(anon).getPublished(eventId))?.songs[0].content,
+  ).toBe("Texto editado");
   await songs.deleteSong(eventSourceId);
   expect(
     (await repo.save({ ...input, title: "Cora histórico" })).songs[0].content,
-  ).toBe("Texto do dia");
+  ).toBe("Texto editado");
   const rejected = await admin.rpc("save_event", {
     p_event: { ...input, title: "Não salvar" },
     p_song_ids: [randomUUID()],
@@ -171,6 +175,195 @@ it("protects event drafts and writes, preserves historical snapshots and rejects
   ).not.toBeNull();
   await repo.remove(eventId);
   expect(await createEventRepository(anon).getPublished(eventId)).toBeNull();
+});
+it("automatically syncs both event states, preserves ordering and target keys, and never copies drafts", async () => {
+  const songs = createSupabaseRepository(admin),
+    events = createEventRepository(admin);
+  const source = {
+    id: eventSourceId,
+    title: "Cifra revisada",
+    artist: "",
+    kind: "chords" as const,
+    content: "Tom: C\nC G\nOriginal",
+    status: "published" as const,
+    createdAt: "",
+    updatedAt: "",
+  };
+  await songs.save(source, null);
+  const input = {
+    id: eventId,
+    title: "Cora",
+    date: "2026-12-20",
+    status: "published" as const,
+    songIds: [eventSourceId],
+    songKeys: { [eventSourceId]: { sourceKey: "C", eventKey: "D" } },
+  };
+  await events.save(input);
+  await events.save({ ...input, id: eventDraftId, status: "draft" });
+  const revised = {
+    ...source,
+    title: "Cifra corrigida",
+    content: "Tom: E\nE B\nNova revisão",
+  };
+  await songs.save(revised, null);
+  for (const id of [eventId, eventDraftId]) {
+    expect((await events.getAdmin(id))?.songs).toEqual([
+      expect.objectContaining({
+        id: eventSourceId,
+        title: revised.title,
+        content: revised.content,
+        sourceKey: "E",
+        eventKey: "D",
+      }),
+    ]);
+  }
+  expect(
+    await createEventRepository(anon).getPublished(eventDraftId),
+  ).toBeNull();
+  await songs.save(
+    { ...revised, status: "draft", content: "Texto privado" },
+    null,
+  );
+  expect(
+    (await createEventRepository(anon).getPublished(eventId))?.songs[0].content,
+  ).toBe(revised.content);
+  expect(
+    (await events.save({ ...input, songKeys: undefined })).songs[0].content,
+  ).toBe(revised.content);
+  await songs.save({ ...revised, content: "Tom: Em\nEm B7\nMenor" }, null);
+  expect((await events.getAdmin(eventId))?.songs[0]).toMatchObject({
+    sourceKey: "Em",
+    eventKey: "Dm",
+  });
+  await songs.save(
+    { ...revised, kind: "lyrics", content: "Apenas a letra" },
+    null,
+  );
+  const lyric = (await events.getAdmin(eventId))!.songs[0];
+  expect(lyric.kind).toBe("lyrics");
+  expect(lyric).not.toHaveProperty("sourceKey");
+  expect(lyric).not.toHaveProperty("eventKey");
+  await songs.deleteSong(eventSourceId);
+  expect(
+    (await events.save({ ...input, songKeys: undefined })).songs[0].content,
+  ).toBe("Apenas a letra");
+  await events.remove(eventId);
+  await events.remove(eventDraftId);
+});
+it("backfills stale copies and saves current published versions without changing order", async () => {
+  const songs = createSupabaseRepository(admin),
+    events = createEventRepository(admin);
+  const extraId = randomUUID();
+  const source = {
+    id: eventSourceId,
+    title: "Atual",
+    artist: "",
+    kind: "chords" as const,
+    content: "Tom: E\nE B\nAtual",
+    status: "published" as const,
+    createdAt: "",
+    updatedAt: "",
+  };
+  const extra = {
+    ...source,
+    id: extraId,
+    title: "Outra",
+    kind: "lyrics" as const,
+    content: "Outra letra",
+  };
+  try {
+    await songs.save(source, null);
+    await songs.save(extra, null);
+    const input = {
+      id: eventId,
+      title: "Cora",
+      date: "2026-12-20",
+      status: "published" as const,
+      songIds: [extraId, eventSourceId],
+      songKeys: { [eventSourceId]: { sourceKey: "E", eventKey: "D" } },
+    };
+    await events.save(input);
+    await events.save({ ...input, id: eventDraftId, status: "draft" });
+    const stale = [
+      {
+        id: extraId,
+        title: extra.title,
+        artist: "",
+        kind: "lyrics",
+        content: extra.content,
+      },
+      {
+        id: eventSourceId,
+        title: "Antiga",
+        artist: "",
+        kind: "chords",
+        content: "Tom: C\nC G\nAntiga",
+        sourceKey: "C",
+        eventKey: "D",
+      },
+    ];
+    await db.query(
+      "update public.events set songs=$1 where id=any($2::uuid[])",
+      [JSON.stringify(stale), [eventId, eventDraftId]],
+    );
+    expect(
+      (await events.save({ ...input, songKeys: undefined })).songs[1],
+    ).toMatchObject({ content: source.content, sourceKey: "E", eventKey: "D" });
+    await db.query(
+      "update public.events set songs=$1 where id=any($2::uuid[])",
+      [JSON.stringify(stale), [eventId, eventDraftId]],
+    );
+    await db.query(
+      readFileSync(
+        "supabase/migrations/202612190001_sync_event_songs.sql",
+        "utf8",
+      ),
+    );
+    for (const [id, status] of [
+      [eventId, "published"],
+      [eventDraftId, "draft"],
+    ]) {
+      const event = (await events.getAdmin(id))!;
+      expect(event).toMatchObject({
+        date: "2026-12-20",
+        title: "Cora",
+        status,
+      });
+      expect(event.songs.map((s) => s.id)).toEqual([extraId, eventSourceId]);
+      expect(event.songs[1]).toMatchObject({
+        title: source.title,
+        content: source.content,
+        sourceKey: "E",
+        eventKey: "D",
+      });
+    }
+    await events.save({
+      ...input,
+      songKeys: { [eventSourceId]: { sourceKey: "F#", eventKey: "D" } },
+    });
+    await songs.save({ ...source, title: "Só o título mudou" }, null);
+    expect((await events.getAdmin(eventId))?.songs[1]).toMatchObject({
+      sourceKey: "F#",
+      eventKey: "D",
+    });
+    await songs.save(
+      {
+        ...source,
+        title: "Sem cabeçalho",
+        content: "E B\nRevisada sem cabeçalho",
+      },
+      null,
+    );
+    expect((await events.getAdmin(eventId))?.songs[1]).toMatchObject({
+      sourceKey: "F#",
+      eventKey: "D",
+    });
+  } finally {
+    await events.remove(eventId);
+    await events.remove(eventDraftId);
+    await songs.deleteSong(eventSourceId);
+    await songs.deleteSong(extraId);
+  }
 });
 it("stores event keys without editing the source and preserves them through source deletion and reorder", async () => {
   const songs = createSupabaseRepository(admin),
