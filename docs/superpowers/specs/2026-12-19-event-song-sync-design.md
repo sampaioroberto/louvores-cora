@@ -11,3 +11,5 @@ Escolha: sincronização transacional no banco por trigger após alterações de
 O frontend mantém sua interface. O modelo de seleção passa a preferir músicas publicadas atuais quando o catálogo é recarregado. Não há atualização de uma aba já aberta em tempo real; a consulta/refresco de página recebe a versão nova.
 
 Validação: integração local para atualização, ordem, tons, modo, privacidade, exclusão e salvamento; SQL/RLS; revisão independente e CI completo antes de aplicar a migração real. Em produção, nenhuma música nova ou alteração de conteúdo será criada: apenas sincronização dos eventos com o acervo já publicado, conforme autorizado.
+
+A revisão acrescentou dois cuidados: o editor envia o conteúdo-base com os tons para não restaurar a origem de uma versão antiga, e o RPC bloqueia as músicas em ordem de ID antes do evento para serializar inclusões e revisões concorrentes. As duas regressões foram reproduzidas e verificadas com o banco local real.
