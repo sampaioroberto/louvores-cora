@@ -30,4 +30,4 @@ Files: src/events/model.ts; tests/events/model.test.ts; supabase/migrations/2026
 Files: README.md; docs/event-song-sync-verification.md; e2e/transposition.spec.ts.
 - [x] E2E editar cifra do acervo após criar evento e confirmar consulta/PDF atualizados com tom do evento.
 - [x] Revisão independente, correções RED/GREEN, build e CI completo.
-- [ ] Aplicar migração real, conferir sincronização sem alterar ordem/tons/datas/status, publicar sem PR e verificar site.
+- [x] Aplicar migração real, conferir sincronização sem alterar ordem/tons/datas/status, publicar sem PR e verificar site.
