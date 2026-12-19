@@ -22,12 +22,12 @@
 
 ### Task 1: Sincronização automática
 Files: src/events/model.ts; tests/events/model.test.ts; supabase/migrations/202612190001_sync_event_songs.sql; tests/backend/access.integration.test.ts.
-- [ ] RED: evento existente recebe revisão pública; original novo e tom alvo, tipo, privacidade, ordem, fallback após exclusão.
-- [ ] GREEN: helper/trigger/backfill e RPC preferindo origem publicada; modelo frontend com mesma política.
-- [ ] Suite unitária, integração e SQL locais; commit.
+- [x] RED: evento existente recebe revisão pública; original novo e tom alvo, tipo, privacidade, ordem, fallback após exclusão.
+- [x] GREEN: helper/trigger/backfill e RPC preferindo origem publicada; modelo frontend com mesma política.
+- [x] Suite unitária, integração e SQL locais; commit.
 
 ### Task 2: Revisão e publicação
 Files: README.md; docs/event-song-sync-verification.md; e2e/transposition.spec.ts.
-- [ ] E2E editar cifra do acervo após criar evento e confirmar consulta/PDF atualizados com tom do evento.
-- [ ] Revisão independente, correções RED/GREEN, build e CI completo.
+- [x] E2E editar cifra do acervo após criar evento e confirmar consulta/PDF atualizados com tom do evento.
+- [x] Revisão independente, correções RED/GREEN, build e CI completo.
 - [ ] Aplicar migração real, conferir sincronização sem alterar ordem/tons/datas/status, publicar sem PR e verificar site.

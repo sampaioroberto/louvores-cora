@@ -55,3 +55,24 @@ it("confirms a lost response only when stored keys also match", async () => {
   row.songs[0].eventKey = "E";
   await expect(repo.save(input)).rejects.toThrow(/confirmar/);
 });
+it.each([false, true])(
+  "accepts refreshed source keys from a stale editor, including a lost response: %s",
+  async (networkError) => {
+    const { repo, row } = fixture(networkError);
+    row.songs[0].content = "Tom: Em\nEm B7\nRevisada";
+    row.songs[0].sourceKey = "Em";
+    row.songs[0].eventKey = "Dm";
+    const stale = {
+      ...input,
+      songKeys: {
+        song: { sourceKey: "C", eventKey: "D", content: "Tom: C\nC G" },
+      },
+    };
+    expect((await repo.save(stale)).songs[0]).toMatchObject({
+      sourceKey: "Em",
+      eventKey: "Dm",
+    });
+    row.songs[0].eventKey = "Am";
+    await expect(repo.save(stale)).rejects.toThrow(/confirmar/);
+  },
+);

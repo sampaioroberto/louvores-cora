@@ -4,6 +4,7 @@ export type EventSong = PrintSong & { sourceKey?: string; eventKey?: string };
 export type EventSongKeys = {
   sourceKey: string | null;
   eventKey: string | null;
+  content?: string;
 };
 export type EventSummary = {
   id: string;

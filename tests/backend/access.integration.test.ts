@@ -339,7 +339,13 @@ it("backfills stale copies and saves current published versions without changing
     }
     await events.save({
       ...input,
-      songKeys: { [eventSourceId]: { sourceKey: "F#", eventKey: "D" } },
+      songKeys: {
+        [eventSourceId]: {
+          sourceKey: "F#",
+          eventKey: "D",
+          content: source.content,
+        },
+      },
     });
     await songs.save({ ...source, title: "Só o título mudou" }, null);
     expect((await events.getAdmin(eventId))?.songs[1]).toMatchObject({
@@ -363,6 +369,126 @@ it("backfills stale copies and saves current published versions without changing
     await events.remove(eventDraftId);
     await songs.deleteSong(eventSourceId);
     await songs.deleteSong(extraId);
+  }
+});
+it("does not restore outdated source keys when an already open editor is saved", async () => {
+  const songs = createSupabaseRepository(admin),
+    events = createEventRepository(admin);
+  const source = {
+    id: eventSourceId,
+    title: "Editor antigo",
+    artist: "",
+    kind: "chords" as const,
+    content: "Tom: C\nC G\nOriginal",
+    status: "published" as const,
+    createdAt: "",
+    updatedAt: "",
+  };
+  try {
+    await songs.save(source, null);
+    const stale = {
+      id: eventId,
+      title: "Cora",
+      date: "2026-12-20",
+      status: "published" as const,
+      songIds: [eventSourceId],
+      songKeys: {
+        [eventSourceId]: {
+          sourceKey: "C",
+          eventKey: "D",
+          content: source.content,
+        },
+      },
+    };
+    await events.save(stale);
+    await songs.save({ ...source, content: "Tom: E\nE B\nRevisada" }, null);
+    expect(
+      (await events.save({ ...stale, date: "2026-12-21" })).songs[0],
+    ).toMatchObject({
+      sourceKey: "E",
+      eventKey: "D",
+      content: "Tom: E\nE B\nRevisada",
+    });
+    await songs.save({ ...source, content: "Tom: Em\nEm B7\nMenor" }, null);
+    expect((await events.save(stale)).songs[0]).toMatchObject({
+      sourceKey: "Em",
+      eventKey: "Dm",
+    });
+    const legacy = {
+      ...stale,
+      songKeys: { [eventSourceId]: { sourceKey: "C", eventKey: "D" } },
+    };
+    expect(
+      (
+        await admin.rpc("save_event", {
+          p_event: legacy,
+          p_song_ids: legacy.songIds,
+        })
+      ).data.songs[0],
+    ).toMatchObject({ sourceKey: "Em", eventKey: "Dm" });
+  } finally {
+    await events.remove(eventId);
+    await songs.deleteSong(eventSourceId);
+  }
+});
+it("serializes archive edits with an uncommitted event creation", async () => {
+  const songs = createSupabaseRepository(admin),
+    events = createEventRepository(admin);
+  const observer = new Client({ connectionString: process.env.ACERVO_TEST_DB });
+  const source = {
+    id: eventSourceId,
+    title: "Concorrência",
+    artist: "",
+    kind: "chords" as const,
+    content: "Tom: C\nC G\nOriginal",
+    status: "published" as const,
+    createdAt: "",
+    updatedAt: "",
+  };
+  let pending: Promise<unknown> | undefined;
+  try {
+    await observer.connect();
+    await songs.save(source, null);
+    const pid = (await db.query("select pg_backend_pid() as pid")).rows[0].pid;
+    await db.query("begin");
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)", [
+      adminId,
+    ]);
+    await db.query("set local role authenticated");
+    await db.query("select public.save_event($1::jsonb,$2::uuid[])", [
+      { id: eventId, title: "Cora", date: "2026-12-20", status: "published" },
+      [eventSourceId],
+    ]);
+    let completed = false,
+      blocked = false;
+    pending = songs
+      .save({ ...source, content: "Tom: E\nE B\nAtualizada em paralelo" }, null)
+      .finally(() => {
+        completed = true;
+      });
+    for (let i = 0; i < 100 && !completed && !blocked; i++) {
+      blocked = (
+        await observer.query(
+          "select exists(select 1 from pg_stat_activity where $1::int=any(pg_blocking_pids(pid))) as blocked",
+          [pid],
+        )
+      ).rows[0].blocked;
+      if (!blocked && !completed)
+        await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(completed || blocked).toBe(true);
+    await db.query("commit");
+    await pending;
+    pending = undefined;
+    expect((await events.getAdmin(eventId))?.songs[0].content).toBe(
+      "Tom: E\nE B\nAtualizada em paralelo",
+    );
+  } finally {
+    await db.query("rollback");
+    if (pending) await pending.catch(() => {});
+    await observer.end();
+    await events.remove(eventId);
+    await songs.deleteSong(eventSourceId);
   }
 });
 it("stores event keys without editing the source and preserves them through source deletion and reorder", async () => {

@@ -26,13 +26,18 @@ export function songKeys(songs: EventSong[]): Record<string, EventSongKeys> {
       .filter((s) => s.kind === "chords")
       .map((s) => [
         s.id,
-        { sourceKey: sourceKey(s), eventKey: s.eventKey ?? null },
+        {
+          sourceKey: sourceKey(s),
+          eventKey: s.eventKey ?? null,
+          content: s.content,
+        },
       ]),
   );
 }
 export function validSongKeys(keys: Record<string, EventSongKeys>): boolean {
   return Object.values(keys).every(
     (k) =>
+      (k.content === undefined || typeof k.content === "string") &&
       (!k.sourceKey || validKey(k.sourceKey)) &&
       (!k.eventKey || validKey(k.eventKey)) &&
       (!k.eventKey ||

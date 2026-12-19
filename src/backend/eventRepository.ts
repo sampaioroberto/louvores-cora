@@ -9,7 +9,7 @@ import type {
 } from "../events/types";
 import { validateEvent } from "../events/model";
 import { validKey } from "../chords/model";
-import { validSongKeys } from "../chords/song";
+import { validSongKeys, sourceKey } from "../chords/song";
 type Row = Database["public"]["Tables"]["events"]["Row"];
 const columns = "id,title,event_date,status,created_at,updated_at";
 function checked<T>(result: { data: T; error: unknown }): T {
@@ -109,10 +109,20 @@ export function createEventRepository(
           JSON.stringify(input.songIds) &&
         Object.entries(input.songKeys ?? {}).every(([id, keys]) => {
           const s = known.songs.find((s) => s.id === id);
+          if (!s) return false;
+          const refreshed =
+            keys.content !== undefined && keys.content !== s.content;
+          const expectedSource = refreshed
+            ? (sourceKey(s) ?? keys.sourceKey)
+            : keys.sourceKey;
+          const expectedTarget =
+            refreshed && keys.eventKey && expectedSource
+              ? keys.eventKey.replace(/m$/, "") +
+                (expectedSource.endsWith("m") ? "m" : "")
+              : keys.eventKey;
           return (
-            !!s &&
-            (s.sourceKey ?? null) === keys.sourceKey &&
-            (s.eventKey ?? null) === keys.eventKey
+            (s.sourceKey ?? null) === expectedSource &&
+            (s.eventKey ?? null) === expectedTarget
           );
         });
       const result = await client.rpc("save_event", {

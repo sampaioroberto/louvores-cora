@@ -90,6 +90,9 @@ begin
  for key_id in select jsonb_object_keys(keys) loop
   if not (key_id=any(p_song_ids::text[])) then raise exception 'Keys require a selected song'; end if;
  end loop;
+ -- Lock archive rows before the event, consistently with archive update triggers.
+ -- An event cannot commit an older copy while its source is being revised.
+ perform 1 from public.songs where id=any(p_song_ids) order by id for update;
  select songs into previous_songs from public.events where id=(p_event->>'id')::uuid for update;
  foreach source_id in array p_song_ids loop
   copied := null;
@@ -106,6 +109,14 @@ begin
    if (source_key is not null and source_key !~ '^[A-G](#|b)?m?$') or (event_key is not null and event_key !~ '^[A-G](#|b)?m?$') then raise exception 'Invalid musical key'; end if;
    if event_key is not null and source_key is null then raise exception 'Original key required'; end if;
    if source_key is not null and event_key is not null and (right(source_key,1)='m')<>(right(event_key,1)='m') then raise exception 'Key mode must be preserved'; end if;
+   if item_keys ? 'content' and jsonb_typeof(item_keys->'content')<>'string' then raise exception 'Invalid source content'; end if;
+   -- An old editor must not overwrite the original key of a newer revision.
+   -- Legacy clients without a content version can choose the target, but cannot
+   -- override a known original key. Current clients may explicitly correct it.
+   if (not(item_keys ? 'content') or item_keys->>'content' is distinct from copied->>'content') and copied->>'sourceKey' is not null then
+    source_key:=copied->>'sourceKey';
+    if event_key is not null then event_key:=regexp_replace(event_key,'m$','')||case when right(source_key,1)='m' then 'm' else '' end; end if;
+   end if;
    copied := (copied-'sourceKey'-'eventKey') || jsonb_strip_nulls(jsonb_build_object('sourceKey',source_key,'eventKey',event_key));
   end if;
   copies := copies || jsonb_build_array(copied);

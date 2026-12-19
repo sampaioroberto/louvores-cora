@@ -346,8 +346,7 @@ export function EventEditor({
             );
           })}
           <p className="catalog-hint">
-            Os textos deste evento serão preservados mesmo após alterações no
-            acervo.
+            Revisões publicadas no acervo atualizam as músicas deste evento.
           </p>
         </section>
       </div>
